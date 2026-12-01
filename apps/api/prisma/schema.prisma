@@ -1,0 +1,114 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum FramingMode {
+  CENTER_CROP
+  SPLIT_SCREEN
+  BLUR_FIT
+}
+
+enum VideoStatus {
+  QUEUED
+  DOWNLOADING
+  TRANSCRIBING
+  ANALYZING
+  RENDERING
+  COMPLETED
+  PARTIAL
+  FAILED
+}
+
+enum ClipStatus {
+  PENDING
+  RENDERING
+  READY
+  UPLOADED
+  FAILED
+}
+
+model LayoutPreset {
+  id              String        @id @default(cuid())
+  name            String        @unique
+  framingMode     FramingMode   @default(CENTER_CROP)
+  cropConfigJson  Json? // For SPLIT_SCREEN: { cam: {x,y,w,h}, main: {x,y,w,h} } normalized 0..1
+  captionColor    String        @default("&H0000FFFF") // ASS BGR yellow
+  captionFontSize Int           @default(72)
+  captionMarginV  Int           @default(380)
+  showHookBanner  Boolean       @default(true)
+  isDefault       Boolean       @default(false)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  videos          SourceVideo[]
+}
+
+model SourceVideo {
+  id             String        @id @default(cuid())
+  youtubeUrl     String
+  youtubeId      String
+  title          String?
+  channelName    String?
+  durationSec    Float?
+  thumbnailUrl   String?
+  requestedCount Int           @default(12) // Validated 10..15
+  minClipSec     Int           @default(25)
+  maxClipSec     Int           @default(58)
+  layoutPresetId String?
+  layoutPreset   LayoutPreset? @relation(fields: [layoutPresetId], references: [id], onDelete: SetNull)
+  status         VideoStatus   @default(QUEUED)
+  progress       Int           @default(0)
+  errorMessage   String?
+  sourceFilePath String?
+  exportDirPath  String?
+  transcriptJson Json? // { words: [{word,start,end}], segments: [{text,start,end}] }
+  clips          ShortClip[]
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model ShortClip {
+  id               String      @id @default(cuid())
+  sourceVideoId    String
+  sourceVideo      SourceVideo @relation(fields: [sourceVideoId], references: [id], onDelete: Cascade)
+  rank             Int
+  viralityScore    Int         @default(80)
+  reason           String?
+  startSec         Float
+  endSec           Float
+  durationSec      Float
+  framingMode      FramingMode @default(CENTER_CROP)
+  hookHeadline     String?
+  ytTitle          String
+  ytDescription    String
+  ytHashtags       String[]
+  captionWordsJson Json? // Editable array of { word: string, start: number, end: number } relative to clip 0.0s
+  status           ClipStatus  @default(PENDING)
+  errorMessage     String?
+  outputFilePath   String? // Relative to EXPORT_DIR for safe serving & portability
+  metadataFilePath String?
+  thumbnailPath    String? // Relative to WORK_DIR/thumbs
+  uploadedAt       DateTime?
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  @@index([sourceVideoId, rank])
+  @@index([status])
+}
+
+model AppSetting {
+  id                String  @id @default("default")
+  exportBaseDir     String  @default("./exports")
+  defaultShortCount Int     @default(12)
+  defaultMinSec     Int     @default(25)
+  defaultMaxSec     Int     @default(58)
+  ffmpegConcurrency Int     @default(2)
+  keepSourceVideo   Boolean @default(true)
+}

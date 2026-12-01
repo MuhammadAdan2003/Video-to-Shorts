@@ -1,0 +1,28 @@
+{
+  "name": "clip-batch",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ClipBatch — YouTube URL to 10-15 Vertical Shorts Studio",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c cyan,magenta \"npm run dev -w @clip-batch/api\" \"npm run dev -w @clip-batch/web\"",
+    "dev:api": "npm run dev -w @clip-batch/api",
+    "dev:web": "npm run dev -w @clip-batch/web",
+    "build": "npm run build -w @clip-batch/shared && npm run build -w @clip-batch/api && npm run build -w @clip-batch/web",
+    "typecheck": "npm run typecheck -w @clip-batch/shared && npm run typecheck -w @clip-batch/api && npm run typecheck -w @clip-batch/web",
+    "db:generate": "npm run db:generate -w @clip-batch/api",
+    "db:push": "npm run db:push -w @clip-batch/api",
+    "db:migrate": "npm run db:migrate -w @clip-batch/api",
+    "db:seed": "npm run db:seed -w @clip-batch/api"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "typescript": "^5.7.3"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

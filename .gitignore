@@ -1,0 +1,20 @@
+node_modules/
+dist/
+.env
+.env.local
+*.log
+.DS_Store
+Thumbs.db
+
+# Working media & exports
+apps/api/storage/
+apps/api/exports/
+apps/api/bin/
+storage/
+exports/
+
+# Vite / TS build caches
+*.tsbuildinfo
+apps/web/dist/
+apps/api/dist/
+packages/shared/dist/
