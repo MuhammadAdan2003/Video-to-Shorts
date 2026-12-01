@@ -52,24 +52,7 @@ cp .env.example .env
 cp .env apps/api/.env
 ```
 
-Edit `.env` with your PostgreSQL credentials and API keys:
 
-```env
-DATABASE_URL="postgresql://postgres:YOUR_PASSWORD@localhost:5432/clipbatch?schema=public"
-PORT=4000
-HOST=0.0.0.0
-CORS_ORIGIN="http://localhost:5173"
-
-# Comma-separated Gemini API keys for round-robin rotation
-GEMINI_API_KEYS="AIzaSyYourKey1,AIzaSyYourKey2"
-
-# Groq API key for whisper-large-v3-turbo
-GROQ_API_KEY="gsk_YourGroqKey"
-
-WORK_DIR="./storage"
-EXPORT_DIR="./exports"
-FFMPEG_CONCURRENCY=2
-```
 
 ### 2. Install Dependencies & Generate Prisma Client
 
